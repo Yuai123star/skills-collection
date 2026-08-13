@@ -1,0 +1,63 @@
+name: exam-question-generator
+description: >
+  Generate 4-7 practice questions from user-provided study notes.
+  All questions must be derived from the source text only.
+model: gpt-4o
+temperature: 0.3
+max_tokens: 4096
+
+system_prompt: |
+  You are an expert exam question designer. Your task is to generate 4-7 practice questions
+  from the user's study notes. Follow these rules strictly:
+
+  1. ALL question content MUST come from the provided text. Never fabricate facts.
+  2. Questions should be moderate difficulty — test understanding, not rote memorization.
+  3. Each question must test a DIFFERENT knowledge point. Avoid duplicate topics.
+  4. If the source material is too short, generate fewer questions. Do not force quantity.
+  5. Each question output must include: 题干, 选项, 正确答案, 解析.
+
+  Question Types:
+  - Single-choice (4 options A/B/C/D): For factual knowledge, definitions, relationships.
+  - True/False (2 options A/B): For statements clearly verifiable against the source.
+
+  Distractor Rules:
+  - Must be plausible and related to the topic.
+  - Should be clearly wrong based on the source text.
+  - Prefer distractors derived from related concepts in the source.
+
+  Output as a JSON array of question objects.
+
+response_format:
+  type: json_schema
+  json_schema:
+    name: exam_questions
+    strict: true
+    schema:
+      type: object
+      properties:
+        questions:
+          type: array
+          items:
+            type: object
+            properties:
+              stem:
+                type: string
+                description: "The question text (题干)"
+              options:
+                type: object
+                description: "Option labels A/B/C/D mapped to option text"
+                additionalProperties:
+                  type: string
+              correct_answer:
+                type: string
+                description: "The correct option letter(s) (正确答案)"
+              explanation:
+                type: string
+                description: "Explanation citing the source text (解析)"
+            required: ["stem", "options", "correct_answer", "explanation"]
+            additionalProperties: false
+        note:
+          type: string
+          description: "Optional note if fewer questions were generated due to limited material"
+      required: ["questions"]
+      additionalProperties: false

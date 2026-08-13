@@ -1,0 +1,25 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.eggs/
+*.egg
+dist/
+build/
+
+# ---- Validation runtime artifacts ----
+results.json
+results_tmp/
+
+# ---- Editor / OS ----
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ---- Trae / AI Agent cache ----
+.trae/
+.reasonix/

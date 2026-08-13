@@ -1,0 +1,24 @@
+name: code-security-review
+version: '0.1'
+description: "Lightweight static security review for Python, PHP, and C snippets. Returns structured findings (location, type, severity, explanation, fix_code)."
+input:
+  type: object
+  properties:
+    code:
+      type: string
+      description: "Source code snippet to analyze"
+    language:
+      type: string
+      enum: [python, php, c]
+      description: "Language of the snippet"
+required: [code, language]
+
+# Simple prompt template for an OpenAI-driven agent (if platform runs the agent):
+prompt_template: |
+  You are a security auditor. Given a code snippet in {{language}}, identify only verifiable vulnerabilities. For each finding return:
+  - location (line number)
+  - type
+  - severity (Low/Medium/High)
+  - explanation (why it's a problem)
+  - fix_code (concrete code to fix)
+  If you are not sure, label it as "可能误报" and explain why.

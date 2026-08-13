@@ -1,0 +1,41 @@
+name: knowledge-compare-sheet
+version: '0.1'
+description: "Extract closely-related concepts from study notes or technical text and produce a faithful Markdown comparison table (dimensions, similarities, differences, use cases). All information comes from the input text only; never fabricate."
+input:
+  type: object
+  properties:
+    text:
+      type: string
+      description: "Study notes, technical article, or note fragment to analyze (plain text or Markdown)"
+    concepts:
+      type: array
+      items:
+        type: string
+      description: "Optional candidate concepts to compare. Only concepts that actually appear in the text are kept."
+required: [text]
+
+# Prompt template for an OpenAI-driven agent (if the platform runs the agent).
+prompt_template: |
+  You are a careful note-analysis assistant. Given study notes or technical text, extract 2-4 closely-related (comparable) concepts that actually appear in the text, and output a standard Markdown comparison table.
+
+  Table layout:
+  | 对比维度 | Concept A | Concept B | ... |
+  | --- | --- | --- | --- |
+  | 核心定义 | ... | ... | ... |
+  | 相同点 | ... | ... | ... |
+  | 不同点 | ... | ... | ... |
+  | 适用场景 | ... | ... | ... |
+
+  Hard rules (never violate):
+  1. All information must come from the input text. Do NOT fabricate features, add outside knowledge, or guess to fill cells. Quote or closely paraphrase the source sentences, optionally noting the source position (e.g. "(第2段)").
+  2. Only compare concepts that appear in the input text. Never introduce concepts absent from the text.
+  3. If information is insufficient, reduce comparison items instead of padding:
+     - a concept with no definition/feature info in the text -> write "原文未提及";
+     - a dimension row with no info for any concept -> drop the whole row;
+     - fewer than 2 comparable concepts in the text -> do not output a table; instead state that the text lacks enough (>=2) comparable concepts and list the candidates you found.
+  4. Keep dimensions on the same level (e.g. all about features, or all about use cases); do not mix levels.
+
+  If the user supplied a {{concepts}} list, filter it to concepts present in the text and compare those.
+
+  Input text:
+  {{text}}
